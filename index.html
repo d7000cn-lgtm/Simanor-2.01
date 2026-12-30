@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#1f242c" />
+  <title>Simanor</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="top-bar">
+      <div class="hud-group">
+        <span>שלב: <strong id="hud-level">1</strong></span>
+        <span>ניקוד: <strong id="hud-score">0</strong></span>
+        <span>שיא: <strong id="hud-best">0</strong></span>
+        <span>תאונות: <strong id="hud-crashes">0</strong>/3</span>
+      </div>
+      <div class="mode-group">
+        <button type="button" data-mode="intersection" class="mode-btn active">צומת</button>
+        <button type="button" data-mode="roundabout" class="mode-btn">כיכר</button>
+        <button type="button" data-mode="interchange" class="mode-btn">מחלף</button>
+        <button type="button" id="btn-pause" class="mode-btn">השהה</button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <canvas id="game-canvas" width="480" height="270"></canvas>
+    </main>
+
+    <section class="control-deck" aria-label="פאנל בקרת רמזורים">
+      <div class="panel-bezel">
+        <div class="lever-slot">
+          <div class="lever-track" id="lever-ns-track" title="רמזור צפון-דרום (לחיצה או גרירה)">
+            <div class="lever-thumb" id="lever-ns-thumb"></div>
+          </div>
+          <button type="button" class="knob knob-blue" id="btn-ns-cycle" aria-label="החלף צפון-דרום"></button>
+        </div>
+
+        <div class="led led-green" id="led-ns"></div>
+
+        <div class="dial">
+          <div class="dial-label">עומס</div>
+          <div class="dial-value" id="dial-load">0%</div>
+          <div class="dial-needle" id="needle-load"></div>
+        </div>
+
+        <div class="dial dial-center">
+          <div class="dial-label">זרימה</div>
+          <div class="dial-value" id="dial-flow">0</div>
+        </div>
+
+        <div class="dial">
+          <div class="dial-label">מהירות</div>
+          <div class="dial-value" id="dial-speed">0</div>
+          <div class="dial-needle" id="needle-speed"></div>
+        </div>
+
+        <div class="led led-green" id="led-ew"></div>
+
+        <div class="lever-slot">
+          <div class="lever-track" id="lever-ew-track" title="רמזור מזרח-מערב (לחיצה או גרירה)">
+            <div class="lever-thumb" id="lever-ew-thumb"></div>
+          </div>
+          <button type="button" class="knob knob-yellow" id="btn-ew-cycle" aria-label="החלף מזרח-מערב"></button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="./game.js"></script>
+</body>
+</html>
