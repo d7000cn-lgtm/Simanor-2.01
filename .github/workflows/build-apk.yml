@@ -22,8 +22,10 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Setup Gradle
+      - name: Setup Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
 
       - name: Generate or decode release keystore
         id: keystore
@@ -33,7 +35,6 @@ jobs:
           mkdir -p android/app
           if [ -n "${{ secrets.ANDROID_KEYSTORE_B64 }}" ]; then
             echo "${{ secrets.ANDROID_KEYSTORE_B64 }}" | base64 -d > android/app/release.keystore
-            echo "store_file=release.keystore" >> "$GITHUB_OUTPUT"
             echo "store_pass=${{ secrets.ANDROID_STORE_PASS }}" >> "$GITHUB_OUTPUT"
             echo "key_alias=${{ secrets.ANDROID_KEY_ALIAS }}" >> "$GITHUB_OUTPUT"
             echo "key_pass=${{ secrets.ANDROID_KEY_PASS }}" >> "$GITHUB_OUTPUT"
@@ -47,7 +48,6 @@ jobs:
               -storepass android123 \
               -keypass android123 \
               -dname "CN=Simanor, OU=Dev, O=Simanor, L=IL, S=North, C=IL"
-            echo "store_file=release.keystore" >> "$GITHUB_OUTPUT"
             echo "store_pass=android123" >> "$GITHUB_OUTPUT"
             echo "key_alias=simanor" >> "$GITHUB_OUTPUT"
             echo "key_pass=android123" >> "$GITHUB_OUTPUT"
@@ -56,16 +56,12 @@ jobs:
       - name: Build & Sign Release APK
         working-directory: android
         env:
-          STORE_FILE: ${{ steps.keystore.outputs.store_file }}
+          STORE_FILE_PATH: ${{ github.workspace }}/android/app/release.keystore
           STORE_PASS: ${{ steps.keystore.outputs.store_pass }}
           KEY_ALIAS: ${{ steps.keystore.outputs.key_alias }}
           KEY_PASS: ${{ steps.keystore.outputs.key_pass }}
         run: |
-          gradle assembleRelease --no-daemon \
-            -Pandroid.injected.signing.store.file="app/$STORE_FILE" \
-            -Pandroid.injected.signing.store.password="$STORE_PASS" \
-            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$KEY_PASS"
+          gradle assembleRelease --no-daemon --stacktrace
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
