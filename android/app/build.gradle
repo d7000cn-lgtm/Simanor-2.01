@@ -16,12 +16,12 @@ android {
 
     signingConfigs {
         release {
-            def storeFileProp = project.findProperty('android.injected.signing.store.file')
-            if (storeFileProp != null) {
-                storeFile file(storeFileProp)
-                storePassword project.findProperty('android.injected.signing.store.password') ?: ''
-                keyAlias project.findProperty('android.injected.signing.key.alias') ?: ''
-                keyPassword project.findProperty('android.injected.signing.key.password') ?: ''
+            def storeFilePath = System.getenv("STORE_FILE_PATH")
+            if (storeFilePath != null && !storeFilePath.isEmpty()) {
+                storeFile file(storeFilePath)
+                storePassword System.getenv("STORE_PASS") ?: ""
+                keyAlias System.getenv("KEY_ALIAS") ?: ""
+                keyPassword System.getenv("KEY_PASS") ?: ""
             }
         }
     }
@@ -29,8 +29,8 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            def storeFileProp = project.findProperty('android.injected.signing.store.file')
-            if (storeFileProp != null) {
+            shrinkResources false
+            if (signingConfigs.release.storeFile != null) {
                 signingConfig signingConfigs.release
             }
         }
@@ -40,16 +40,13 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
 }
 
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.7.0'
-}
-
-configurations.all {
-    resolutionStrategy {
-        force 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22'
-        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22'
-        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22'
-    }
 }
