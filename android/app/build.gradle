@@ -14,10 +14,25 @@ android {
         versionName "2.0.1"
     }
 
+    signingConfigs {
+        release {
+            def storeFileProp = project.findProperty('android.injected.signing.store.file')
+            if (storeFileProp != null) {
+                storeFile file(storeFileProp)
+                storePassword project.findProperty('android.injected.signing.store.password') ?: ''
+                keyAlias project.findProperty('android.injected.signing.key.alias') ?: ''
+                keyPassword project.findProperty('android.injected.signing.key.password') ?: ''
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            def storeFileProp = project.findProperty('android.injected.signing.store.file')
+            if (storeFileProp != null) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 
